@@ -157,12 +157,14 @@ $("newB").onclick = async () => {
 };
 $("delB").onclick = async () => {
   if (!st.b) return toast("Pilih bucket dulu");
-  if (!confirm(`Hapus bucket ${st.b} beserta seluruh isinya?`)) return;
-  const e1 = await sb.storage.emptyBucket(st.b);
-  if (e1.error) return toast(e1.error.message);
-  const e2 = await sb.storage.deleteBucket(st.b);
-  toast(e2.error ? e2.error.message : "Bucket dihapus");
-  if (!e2.error) { st.b = null; st.path = ""; } refresh();
+  if (!confirm(`Kosongkan seluruh isi bucket ${st.b}?`)) return;
+  const files = (await walk(st.b, "", true)).map(x => x.path);
+  if (files.length) {
+    const { error } = await sb.storage.from(st.b).remove(files);
+    if (error) return toast(error.message);
+  }
+  toast("Seluruh isi bucket berhasil dikosongkan. Hapus wadah bucket di Dashboard Supabase.");
+  refresh();
 };
 const dz = $("drop");
 ["dragenter", "dragover"].forEach(v => dz.addEventListener(v, e => { e.preventDefault(); dz.classList.add("over"); }));
