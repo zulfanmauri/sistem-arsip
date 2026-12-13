@@ -158,8 +158,7 @@ $("newB").onclick = async () => {
 $("delB").onclick = async () => {
   if (!st.b) return toast("Pilih bucket dulu");
   if (!confirm(`Hapus bucket ${st.b} beserta seluruh isinya?`)) return;
-  let r = await sb.storage.emptyBucket(st.b);
-  if (!r.error) r = await sb.storage.deleteBucket(st.b);
+  const r = await sb.rpc("hapus_bucket_demo", { target_bucket: st.b });
   toast(r.error ? r.error.message : "Bucket dihapus");
   if (!r.error) { st.b = null; st.path = ""; } refresh();
 };
