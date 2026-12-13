@@ -158,9 +158,11 @@ $("newB").onclick = async () => {
 $("delB").onclick = async () => {
   if (!st.b) return toast("Pilih bucket dulu");
   if (!confirm(`Hapus bucket ${st.b} beserta seluruh isinya?`)) return;
-  const r = await sb.rpc("hapus_bucket_demo", { target_bucket: st.b });
-  toast(r.error ? r.error.message : "Bucket dihapus");
-  if (!r.error) { st.b = null; st.path = ""; } refresh();
+  const e1 = await sb.storage.emptyBucket(st.b);
+  if (e1.error) return toast(e1.error.message);
+  const e2 = await sb.storage.deleteBucket(st.b);
+  toast(e2.error ? e2.error.message : "Bucket dihapus");
+  if (!e2.error) { st.b = null; st.path = ""; } refresh();
 };
 const dz = $("drop");
 ["dragenter", "dragover"].forEach(v => dz.addEventListener(v, e => { e.preventDefault(); dz.classList.add("over"); }));
